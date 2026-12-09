@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Citizen } from '@/types/citizen'
 import { CitizenTable } from '@/components/CitizenTable'
-import { CitizenProfilePage } from '@/pages/CitizenProfilePage'
+import { CitizenProfilePage } from '@/components/pages/CitizenProfilePage'
 import { Pagination } from '@/components/Pagination'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { usePagination } from '@/hooks/usePagination'

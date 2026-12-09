@@ -1,7 +1,7 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import type { Citizen } from '@/types/citizen'
 import type { RequestStatus, ServiceRequest } from '@/types/request'
-import { RequestProfilePage } from '@/pages/RequestProfilePage'
+import { RequestProfilePage } from '@/components/pages/RequestProfilePage'
 import { Pagination } from '@/components/Pagination'
 import { RequestTable } from '@/components/RequestTable'
 import { REQUEST_STATUS_LABELS } from '@/constants/request'

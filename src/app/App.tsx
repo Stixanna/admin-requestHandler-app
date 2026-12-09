@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Sidebar, type AppPage } from "@/components/Sidebar";
 import { requests } from "@/data/requests";
 import { citizens } from "@/data/citizens";
-import { CitizensPage } from "@/pages/CitizensPage";
-import { DashboardPage } from "@/pages/DashboardPage";
-import { RequestsPage } from "@/pages/RequestsPage";
+import { CitizensPage } from "@/components/pages/CitizensPage";
+import { DashboardPage } from "@/components/pages/DashboardPage";
+import { RequestsPage } from "@/components/pages/RequestsPage";
 import type { Citizen } from "@/types/citizen";
 import type { ServiceRequest } from "@/types/request";
 import "./App.css"

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { employees } from '@/data/employees'
-import { CitizenProfilePage } from '@/pages/CitizenProfilePage'
+import { CitizenProfilePage } from '@/components/pages/CitizenProfilePage'
 import type { Citizen } from '@/types/citizen'
 import type { RequestPriority, RequestStatus, ServiceRequest } from '@/types/request'
 
