@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { employees } from '@/data/employees'
 import { CitizenProfilePage } from '@/components/pages/CitizenProfilePage'
 import type { Citizen } from '@/types/citizen'
 import type { RequestPriority, RequestStatus, ServiceRequest } from '@/types/request'
+import type { Employee } from '@/types/employee'
 
 type RequestSection = 'requestData' | 'serviceInfo'
+type EmployeeData = Employee[] | null
 
 interface RequestProfilePageProps {
+    employeesItems: EmployeeData
     citizenItems: Citizen[]
     onSaveCitizen: (citizen: Citizen) => void
     request: ServiceRequest
@@ -30,6 +32,7 @@ export function RequestProfilePage({
     onBack,
     onUpdate,
     citizenItems, 
+    employeesItems,
     onSaveCitizen,
 }: RequestProfilePageProps) {
     const [selectedCitizenId, setSelectedCitizenId] = useState<string | null>(null)
@@ -47,7 +50,7 @@ export function RequestProfilePage({
     const hasChanges = JSON.stringify(draft) !== JSON.stringify(request)
 
     const citizen = citizenItems.find((item) => item.id === request.citizenId)
-    const assignee = employees.find(
+    const assignee = employeesItems?.find(
         (employee) => employee.id === draft.assigneeEmployeeId,
     )
 
@@ -183,8 +186,8 @@ export function RequestProfilePage({
                         onChange={(event) => updateDraft({ assigneeEmployeeId: event.target.value || undefined})}
                     >
                         <option value="">Не назначен</option>
-                        {employees
-                            .filter((employee) => employee.status === 'active')
+                        {employeesItems
+                            ?.filter((employee) => employee.status === 'active')
                             .map((employee) => (
                             <option key={employee.id} value={employee.id}>
                                 {employee.fullName} — {employee.department}

@@ -972,3 +972,7 @@ h2.subsection-title {
   color: #687386;
   font-size: 14px;
 }
+
+.error-wrapper {
+  padding-inline: calc(.25rem * 8);
+}

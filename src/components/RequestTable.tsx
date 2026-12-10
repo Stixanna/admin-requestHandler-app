@@ -1,19 +1,22 @@
 import { useMemo } from 'react'
 import type { ServiceRequest } from '@/types/request'
-import { employees } from '@/data/employees'
-import { Citizen } from '@/types/citizen'
+import type { Citizen } from '@/types/citizen'
 import { REQUEST_STATUS_LABELS, REQUEST_PRIORITY_LABELS } from '@/constants/request'
 import { getColorByString } from '@/utils/getColorByString'
+import type { Employee } from '@/types/employee'
 
 interface RequestTableProps {
     requests: ServiceRequest[]
     citizenItems: Citizen[]
+    employeesItems: Employee[] | null
+    
     onSelectRequest: (requestId: string) => void
 }
 
 export function RequestTable({
     requests,
     citizenItems,
+    employeesItems,
     onSelectRequest,
 }: RequestTableProps) {
     const citizensMap = useMemo(
@@ -22,7 +25,7 @@ export function RequestTable({
     )
 
     const employeesMap = useMemo(
-        () => new Map(employees.map((employee) => [employee.id, employee])),
+        () => new Map(employeesItems?.map((employee) => [employee.id, employee])),
         [],
     )
 

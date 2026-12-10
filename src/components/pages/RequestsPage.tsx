@@ -7,17 +7,22 @@ import { RequestTable } from '@/components/RequestTable'
 import { REQUEST_STATUS_LABELS } from '@/constants/request'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { usePagination } from '@/hooks/usePagination'
+import type { Employee } from '@/types/employee'
 
 type StatusFilter = 'all' | RequestStatus
+type RequestData = ServiceRequest[] | null
+type EmployeeData = Employee[] | null
 
 interface RequestsPageProps {
+    employeesItems: EmployeeData
     citizenItems: Citizen[]
     onSaveCitizen: (citizen: Citizen) => void
-    requestItems: ServiceRequest[]
-    setRequestItems: Dispatch<SetStateAction<ServiceRequest[]>>
+    requestItems: RequestData
+    setRequestItems: Dispatch<SetStateAction<RequestData>>
 }
 
 export function RequestsPage({
+    employeesItems,
     citizenItems, 
     onSaveCitizen,
     requestItems,
@@ -41,6 +46,9 @@ export function RequestsPage({
     }, [citizenItems])
 
     const filteredRequests = useMemo(() => {
+        if(!requestItems)
+            return []
+        
         const normalizedSearch = debouncedSearch.trim().toLocaleLowerCase('ru');
 
         return requestItems.filter((request) => {
@@ -73,7 +81,7 @@ export function RequestsPage({
         resetPage,
     } = usePagination(filteredRequests);
 
-    const selectedRequest = requestItems.find((request) => request.id === selectedRequestId) ?? null;
+    const selectedRequest = requestItems?.find((request) => request.id === selectedRequestId) ?? null;
 
     function updateRequest(
         requestId: string,
@@ -86,19 +94,24 @@ export function RequestsPage({
             String(today.getDate()).padStart(2, '0'),
         ].join('-')
 
-        setRequestItems((currentRequests) =>
-            currentRequests.map((request) =>
+        setRequestItems((currentRequests) => {
+            if (currentRequests === null) {
+                return null
+            }
+
+            return currentRequests.map((request) =>
                 request.id === requestId
-                ? { ...request, ...updates, updatedAt }
-                : request,
-            ),
-        )
+                    ? { ...request, ...updates, updatedAt }
+                    : request,
+            )
+        })
     }
 
     // Вывод выбранного обращения
     if (selectedRequest) {
         return (
         <RequestProfilePage
+            employeesItems={employeesItems}
             request={selectedRequest}
             onBack={() => setSelectedRequestId(null)}
             onUpdate={(updates) => updateRequest(selectedRequest.id, updates)}
@@ -160,6 +173,7 @@ export function RequestsPage({
     <RequestTable
         requests={visibleRequests}
         citizenItems={citizenItems}
+        employeesItems={employeesItems}
         onSelectRequest={setSelectedRequestId} />
     
     <Pagination
