@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react'
 import { CitizenProfilePage } from '@/components/pages/CitizenProfilePage'
 import type { Citizen } from '@/types/citizen'
-import type { RequestPriority, RequestStatus, ServiceRequest } from '@/types/request'
+import type { ServiceRequest } from '@/types/request'
 import type { Employee } from '@/types/employee'
+import { RequestDataSection } from '@/components/pagePaths/RequestDataSection'
+import { RequestServiceInfoSection } from '@/components/pagePaths/RequestServiceInfoSection'
 
 type RequestSection = 'requestData' | 'serviceInfo'
 type EmployeeData = Employee[] | null
+
+type ProfileSection =
+    'requestData'
+    | 'serviceInfo'
 
 interface RequestProfilePageProps {
     employeesItems: EmployeeData
@@ -16,16 +22,10 @@ interface RequestProfilePageProps {
     onUpdate: (updates: Partial<ServiceRequest>) => void
 }
 
-const statusLabels: Record<RequestStatus, string> = {
-    new: 'Новая',
-    in_progress: 'В работе',
-    resolved: 'Решена',
-    rejected: 'Отклонена',
-}
-
-function formatDate(date?: string): string {
-    return date ? date.split('-').reverse().join('.') : 'Не указан'
-}
+const sections: { id: ProfileSection; label: string }[] = [
+    { id: 'requestData', label: 'Данные обращения' },
+    { id: 'serviceInfo', label: 'Служебная информация' },
+]
 
 export function RequestProfilePage({
     request,
@@ -96,116 +96,31 @@ export function RequestProfilePage({
         </div>
     </header>
 
-    <nav className="profile-tabs" aria-label="Разделы карточки обращения">
+    <nav className="profile-tabs" aria-label="Разделы карточки гражданина">
+        {sections.map((section) => (
         <button
-            className={`profile-tab ${
-                activeSection === 'requestData' ? 'profile-tab--active' : ''
-            }`}
+            key={section.id}
             type="button"
-            aria-current={activeSection === 'requestData' ? 'page' : undefined}
-            onClick={() => setActiveSection('requestData')}
-            >
-            Данные обращения
-        </button>
-
-        <button
             className={`profile-tab ${
-                activeSection === 'serviceInfo' ? 'profile-tab--active' : ''
+                activeSection === section.id ? 'profile-tab--active' : ''
             }`}
-            type="button"
-            aria-current={activeSection === 'serviceInfo' ? 'page' : undefined}
-            onClick={() => setActiveSection('serviceInfo')}
-            >
-            Служебная информация
+            aria-current={
+                activeSection === section.id ? 'page' : undefined
+            }
+            onClick={() => setActiveSection(section.id)}
+        >
+            {section.label}
         </button>
+        ))}
     </nav>
 
     <div className="request-profile-layout">
         {activeSection === 'requestData' && (
-        <section className="profile-section">
-
-            <div className="request-edit-grid">
-                <label className="filter-field">
-                    <span>Тема</span>
-                    <input
-                        type="text"
-                        value={draft.subject}
-                        onChange={(event) => updateDraft({ subject: event.target.value })}
-                    />
-                </label>
-
-                <label className="filter-field">
-                    <span>Категория</span>
-                    <input
-                        type="text"
-                        value={draft.category}
-                        onChange={(event) => updateDraft({ category: event.target.value })}
-                    />
-                </label>
-
-                <label className="filter-field">
-                    <span>Статус</span>
-                    <select
-                        value={draft.status}
-                        onChange={(event) => updateDraft({ status: event.target.value as RequestStatus })}
-                    >
-                        {Object.entries(statusLabels).map(([value, label]) => (
-                            <option key={value} value={value}>
-                            {label}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-
-                <label className="filter-field">
-                    <span>Приоритет</span>
-                    <select
-                        value={draft.priority}
-                        onChange={(event) => updateDraft({ priority: event.target.value as RequestPriority })}
-                    >
-                        <option value="low">Низкий</option>
-                        <option value="normal">Обычный</option>
-                        <option value="high">Высокий</option>
-                        <option value="urgent">Срочный</option>
-                    </select>
-                </label>
-
-                <label className="filter-field">
-                    <span>Срок исполнения</span>
-                    <input
-                        type="date"
-                        value={draft.dueAt ?? ''}
-                        onChange={(event) => updateDraft({ dueAt: event.target.value || undefined })}
-                    />
-                </label>
-
-                <label className="filter-field">
-                    <span>Исполнитель</span>
-                    <select
-                        value={draft.assigneeEmployeeId ?? ''}
-                        onChange={(event) => updateDraft({ assigneeEmployeeId: event.target.value || undefined})}
-                    >
-                        <option value="">Не назначен</option>
-                        {employeesItems
-                            ?.filter((employee) => employee.status === 'active')
-                            .map((employee) => (
-                            <option key={employee.id} value={employee.id}>
-                                {employee.fullName} — {employee.department}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-            </div>
-
-            <label className="filter-field request-description-field">
-                <span>Описание обращения</span>
-                <textarea
-                    rows={6}
-                    value={draft.description}
-                    onChange={(event) => updateDraft({ description: event.target.value })}
-                />
-            </label>
-        </section>
+             <RequestDataSection
+                draft={draft}
+                employeesItems={employeesItems}
+                onChange={updateDraft}
+            />
         )}
 
         {activeSection === 'serviceInfo' && (
@@ -231,40 +146,10 @@ export function RequestProfilePage({
             )}
             </section>
 
-            <section
-                className="profile-section"
-                aria-labelledby="request-service-title"
-            >
-            <h2 id="request-service-title">Служебная информация</h2>
-
-            <dl className="request-edit-grid">
-                <div className="info-item">
-                    <dt>Номер обращения</dt>
-                    <dd>{request.number}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Исполнитель</dt>
-                    <dd>{assignee?.fullName ?? 'Не назначен'}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Подразделение исполнителя</dt>
-                    <dd>{assignee?.department ?? 'Не указано'}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Дата создания</dt>
-                    <dd>{formatDate(request.createdAt)}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Последнее изменение</dt>
-                    <dd>{formatDate(request.updatedAt)}</dd>
-                </div>
-            </dl>
-
-            </section>
+            <RequestServiceInfoSection
+                request={request}
+                assignee={assignee}
+            />
         </>
         )}
         <div className="profile-actions">
