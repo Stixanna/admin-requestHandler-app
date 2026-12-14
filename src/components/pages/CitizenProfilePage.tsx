@@ -1,9 +1,17 @@
 import { useState } from 'react'
 import type { Citizen, CitizenAddress, CitizenContacts, EducationRecord, EmploymentRecord, FamilyMember } from '@/types/citizen'
 import type { SubmitEvent } from 'react'
+import { RecordListHeader } from '@/components/RecordListHeader';
+import { PersonalInfoSection } from '../pagePaths/PersonalInfoSection';
+import { AddressSection } from '@/components/pagePaths/AddressSection';
+import { ContactSection } from '@/components/pagePaths/ContactSection';
+import { FamilyMembersList } from '@/components/pagePaths/FamilyMembersList';
+import { EducationRecordsList } from '../pagePaths/EducationRecordsList';
+import { EmploymentRecordsList } from '../pagePaths/EmploymentRecordsList';
 
 type ProfileSection =
     'personal'
+    | 'address'
     | 'contacts'
     | 'family'
     | 'education'
@@ -23,41 +31,19 @@ type NewRecords = {
     employment: Omit<EmploymentRecord, 'id'>
 }
 
-interface CitizenProfilePageProps {
-    citizen: Citizen
-    onBack: () => void
-    onSave: (citizen: Citizen) => void
-}
-
 const sections: { id: ProfileSection; label: string }[] = [
     { id: 'personal', label: 'Основные сведения' },
+    { id: 'address', label: 'Адрес' },
     { id: 'contacts', label: 'Контакты' },
     { id: 'family', label: 'Семья' },
     { id: 'education', label: 'Образование' },
     { id: 'employment', label: 'Занятость' },
 ]
 
-function InputField({
-    label,
-    value,
-    type = 'text',
-    onChange,
-}: {
-    label: string
-    value?: string
-    type?: string
-    onChange: (value: string) => void
-}) {
-    return (
-        <label className="filter-field">
-        <span>{label}</span>
-        <input
-            type={type}
-            value={value ?? ''}
-            onChange={(event) => onChange(event.target.value)}
-        />
-        </label>
-    )
+interface CitizenProfilePageProps {
+    citizen: Citizen
+    onBack: () => void
+    onSave: (citizen: Citizen) => void
 }
 
 export function CitizenProfilePage({
@@ -189,361 +175,96 @@ export function CitizenProfilePage({
 
     <form className="profile-form" onSubmit={handleSave}>
         {activeSection === 'personal' && (
-        <section className="profile-section">
-            <h2>Основные сведения</h2>
-
-            <div className="request-edit-grid">
-                <InputField
-                    label="Фамилия"
-                    value={draft.lastName}
-                    onChange={(lastName) =>
-                    setDraft((current) => ({ ...current, lastName }))
-                    }
-                />
-                <InputField
-                    label="Имя"
-                    value={draft.firstName}
-                    onChange={(firstName) =>
-                    setDraft((current) => ({ ...current, firstName }))
-                    }
-                />
-                <InputField
-                    label="Отчество"
-                    value={draft.middleName}
-                    onChange={(middleName) =>
+            <PersonalInfoSection
+                citizen={draft}
+                onChange={(field, value) =>
                     setDraft((current) => ({
                         ...current,
-                        middleName: middleName || undefined,
+                        [field]: field === 'middleName' ? value || undefined : value,
                     }))
-                    }
-                />
-                <InputField
-                    label="Дата рождения"
-                    type="date"
-                    value={draft.birthDate}
-                    onChange={(birthDate) =>
-                    setDraft((current) => ({ ...current, birthDate }))
-                    }
-                />
+                }
+            />
+        )}
 
-                <label className="filter-field">
-                    <span>Пол</span>
-                    <select
-                        value={draft.gender}
-                        onChange={(event) =>
-                            setDraft((current) => ({...current, gender: event.target.value as Citizen['gender']}))
-                        }
-                    >
-                    <option value="female">Женский</option>
-                    <option value="male">Мужской</option>
-                    <option value="not_specified">Не указан</option>
-                    </select>
-                </label>
-
-                <InputField
-                    label="Гражданство"
-                    value={draft.citizenship}
-                    onChange={(citizenship) => setDraft((current) => ({ ...current, citizenship }))}
-                />
-            </div>
-
-            <h2 className="subsection-title">Адрес</h2>
-            <div className="request-edit-grid">
-                <InputField
-                    label="Регион"
-                    value={draft.address.region}
-                    onChange={(region) => updateCitizenField('address', { region })}
-                />
-                <InputField
-                    label="Город"
-                    value={draft.address.city}
-                    onChange={(city) => updateCitizenField('address', { city })}
-                />
-                <InputField
-                    label="Улица"
-                    value={draft.address.street}
-                    onChange={(street) => updateCitizenField('address', { street: street || undefined })}
-
-                />
-                <InputField
-                    label="Дом"
-                    value={draft.address.building}
-                    onChange={(building) => updateCitizenField('address', { building: building || undefined })}
-                />
-                <InputField
-                    label="Квартира"
-                    value={draft.address.apartment}
-                    onChange={(apartment) => updateCitizenField('address', { apartment: apartment || undefined })}
-                />
-                <InputField
-                    label="Почтовый индекс"
-                    value={draft.address.postalCode}
-                    onChange={(postalCode) => updateCitizenField('address', { postalCode: postalCode || undefined })}
-                />
-            </div>
-        </section>
+        {activeSection === 'address' && (
+            <AddressSection
+                address={draft.address}
+                onChange={(updates) => updateCitizenField('address', updates)}
+            />
         )}
 
         {activeSection === 'contacts' && (
-        <section className="profile-section">
-            <h2>Контактные данные</h2>
-
-            <div className="request-edit-grid">
-                <InputField
-                    label="Телефон"
-                    type="tel"
-                    value={draft.contacts.phone}
-                    onChange={(phone) => updateCitizenField('contacts', { phone: phone || undefined })}
-                />
-                <InputField
-                    label="Электронная почта"
-                    type="email"
-                    value={draft.contacts.email}
-                    onChange={(email) => updateCitizenField('contacts', { email: email || undefined })}
-                />
-
-                <label className="filter-field">
-                    <span>Предпочтительный способ связи</span>
-                    <select
-                        value={draft.contacts.preferredMethod}
-                        onChange={(event) =>
-                            updateCitizenField('contacts', {
-                                preferredMethod: event.target.value as CitizenContacts['preferredMethod'],
-                            })
-                        }
-                    >
-                        <option value="phone">Телефон</option>
-                        <option value="email">Электронная почта</option>
-                        <option value="in_person">Личный визит</option>
-                    </select>
-                </label>
-            </div>
-        </section>
+            <ContactSection
+                contacts={draft.contacts}
+                onChange={(updates) => updateCitizenField('contacts', updates)}
+            />
         )}
 
         {activeSection === 'family' && (
-        <section className="profile-section">
-            <h2>Состав семьи:</h2>
-
-            {draft.familyMembers.length === 0 && (
-            <p className="section-empty">
-                Сведения о членах семьи не добавлены.
-            </p>
-            )}
-
-            <button
-                className="secondary-button add-record-button"
-                type="button"
-                onClick={() =>
+            <RecordListHeader
+                title="Состав семьи"
+                emptyMessage="Сведения о членах семьи не добавлены."
+                isEmpty={draft.familyMembers.length === 0}
+                addButtonLabel="+ Добавить члена семьи"
+                onAdd={() =>
                     addRecord('familyMembers', {
                         fullName: '',
                         relationship: 'other',
                     })
                 }
             >
-            + Добавить члена семьи
-            </button>
-
-            <div className="record-editor-list">
-                {draft.familyMembers.map((member) => (
-                    <article className="record-editor" key={member.id}>
-                        <div className="record-editor-grid">
-                            <InputField
-                                label="ФИО"
-                                value={member.fullName}
-                                onChange={(fullName) => updateCitizenField('familyMembers', { fullName }, member.id)}
-                            />
-                            <label className="filter-field">
-                            <span>Родство</span>
-                            <select
-                                value={member.relationship}
-                                onChange={(event) =>
-                                    updateCitizenField('familyMembers', {
-                                        relationship: event.target.value as FamilyMember['relationship'],
-                                    }, member.id)
-                                }
-                            >
-                                <option value="spouse">Супруг или партнёр</option>
-                                <option value="child">Ребёнок</option>
-                                <option value="parent">Родитель</option>
-                                <option value="other">Другое</option>
-                            </select>
-                            </label>
-                            <InputField
-                                label="Дата рождения"
-                                type="date"
-                                value={member.birthDate}
-                                onChange={(birthDate) => updateCitizenField('familyMembers', { birthDate: birthDate || undefined }, member.id)}
-                            />
-                        </div>
-
-                        <button
-                            className="record-delete-button"
-                            type="button"
-                            onClick={() => removeRecord('familyMembers', member.id)}
-                            aria-label={`Удалить запись о члене семьи: ${member.fullName || 'без имени'}`}
-                        >
-                            Удалить
-                        </button>
-                    </article>
-                ))}
-            </div>
-        </section>
+                <FamilyMembersList
+                    listItems={draft.familyMembers}
+                    onUpdate={(id, updates) =>
+                        updateCitizenField('familyMembers', updates, id)
+                    }
+                    onRemove={(id) => removeRecord('familyMembers', id)}
+                />
+            </RecordListHeader>
         )}
 
         {activeSection === 'education' && (
-        <section className="profile-section">
-            <h2>Учебные заведения</h2>
-
-            {draft.education.length === 0 && (
-            <p className="section-empty">
-                Сведения об образовании не добавлены.
-            </p>
-            )}
-
-            <button
-                className="secondary-button add-record-button"
-                type="button"
-                onClick={() =>
+            <RecordListHeader
+                title="Учебные заведения"
+                emptyMessage="Сведения об образовании не добавлены."
+                isEmpty={draft.education.length === 0}
+                addButtonLabel="+ Добавить учебное заведение"
+                onAdd={() =>
                     addRecord('education', {
                         institution: '',
                         specialty: '',
                         level: '',
                     })
                 }
-                >
-                + Добавить учебное заведение
-            </button>
-
-            <div className="record-editor-list">
-                {draft.education.map((record) => (
-                    <article className="record-editor" key={record.id}>
-                        <div className="record-editor-grid">
-                            <InputField
-                                label="Учебное заведение"
-                                value={record.institution}
-                                onChange={(institution) => updateCitizenField('education', { institution }, record.id)}
-                            />
-                            <InputField
-                                label="Специальность"
-                                value={record.specialty}
-                                onChange={(specialty) => updateCitizenField('education', { specialty }, record.id)}
-                            />
-                            <InputField
-                                label="Уровень образования"
-                                value={record.level}
-                                onChange={(level) => updateCitizenField('education', { level }, record.id)}
-                            />
-                            <InputField
-                                label="Год окончания"
-                                type="number"
-                                value={
-                                    record.graduationYear
-                                    ? String(record.graduationYear)
-                                    : ''
-                                }
-                                onChange={(value) => updateCitizenField('education', 
-                                    { graduationYear: value ? Number(value) : undefined }, record.id)
-                                }
-                            />
-
-                        </div>
-
-                        <button
-                            className="record-delete-button"
-                            type="button"
-                            onClick={() => removeRecord('education', record.id)}
-                            aria-label={`Удалить учебное заведение: ${record.institution || 'без названия'}`}
-                        >
-                            Удалить
-                        </button>
-
-                    </article>
-                ))}
-            </div>
-        </section>
+            >
+                <EducationRecordsList
+                    listItems={draft.education}
+                    onUpdate={(id, updates) => updateCitizenField('education', updates, id)}
+                    onRemove={(id) => removeRecord('education', id)}
+                />
+            </RecordListHeader>
         )}
 
         {activeSection === 'employment' && (
-        <section className="profile-section">
-            <h2>Занятость</h2>
-
-            {draft.employment.length === 0 && (
-                <p className="section-empty">
-                    Сведения о занятости не добавлены.
-                </p>
-            )}
-
-            <button
-                className="secondary-button add-record-button"
-                type="button"
-                onClick={() =>
+            <RecordListHeader
+                title="Занятость"
+                emptyMessage="Сведения о занятости не добавлены."
+                isEmpty={draft.employment.length === 0}
+                addButtonLabel="+ Добавить место работы"
+                onAdd={() =>
                     addRecord('employment', {
                         organization: '',
                         position: '',
                         status: 'current',
                     })
                 }
-                >
-                + Добавить место работы
-            </button>
-
-            <div className="record-editor-list">
-            {draft.employment.map((record) => (
-                <article className="record-editor" key={record.id}>
-                    <div className="record-editor-grid">
-                        <InputField
-                            label="Организация"
-                            value={record.organization}
-                            onChange={(organization) => updateCitizenField('employment', { organization }, record.id)}
-                        />
-                        <InputField
-                            label="Должность"
-                            value={record.position}
-                            onChange={(position) => updateCitizenField('employment', { position }, record.id)}
-                        />
-                        <label className="filter-field">
-                        <span>Статус места работы</span>
-                        <select
-                            value={record.status}
-                            onChange={(event) =>
-                                updateCitizenField('employment', {
-                                    status: event.target.value as EmploymentRecord['status'],
-                                }, record.id)
-                            }
-                        >
-                            <option value="current">Текущее</option>
-                            <option value="previous">Предыдущее</option>
-                        </select>
-                        </label>
-                        <InputField
-                            label="Дата начала"
-                            type="date"
-                            value={record.startDate}
-                            onChange={(startDate) => updateCitizenField('employment', { startDate: startDate || undefined }, record.id)}
-                        />
-                        <InputField
-                            label="Дата окончания"
-                            type="date"
-                            value={record.endDate}
-                            onChange={(endDate) => updateCitizenField('employment', { endDate: endDate || undefined }, record.id)}
-                        />
-
-                    </div>
-
-                    <button
-                        className="record-delete-button"
-                        type="button"
-                        onClick={() => removeRecord('employment', record.id)}
-                        aria-label={`Удалить место работы: ${record.organization || 'без названия'}`}
-                    >
-                        Удалить
-                    </button>
-
-                </article>
-            ))}
-            </div>
-        </section>
+            >
+                <EmploymentRecordsList
+                    listItems={draft.employment}
+                    onUpdate={(id, updates) => updateCitizenField('employment', updates, id)}
+                    onRemove={(id) => removeRecord('employment', id)}
+                />
+            </RecordListHeader>
         )}
 
         <div className="profile-actions">
