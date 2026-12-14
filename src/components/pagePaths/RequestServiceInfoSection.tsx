@@ -6,6 +6,11 @@ interface RequestServiceInfoSectionProps {
     assignee: Employee | undefined
 }
 
+interface InfoItem {
+    label: string
+    value: string | number
+}
+
 function formatDate(date?: string): string {
     return date ? date.split('-').reverse().join('.') : 'Не указан'
 }
@@ -14,6 +19,29 @@ export function RequestServiceInfoSection({
     request,
     assignee,
 }: RequestServiceInfoSectionProps) {
+    const infoItems: InfoItem[] = [
+        {
+            label: 'Номер обращения',
+            value: request.number,
+        },
+        {
+            label: 'Исполнитель',
+            value: assignee?.fullName ?? 'Не назначен',
+        },
+        {
+            label: 'Подразделение исполнителя',
+            value: assignee?.department ?? 'Не указано',
+        },
+        {
+            label: 'Дата создания',
+            value: formatDate(request.createdAt),
+        },
+        {
+            label: 'Последнее изменение',
+            value: formatDate(request.updatedAt),
+        },
+    ]
+
     return (
         <section
             className="profile-section"
@@ -22,30 +50,12 @@ export function RequestServiceInfoSection({
             <h2 id="request-service-title">Служебная информация</h2>
 
             <dl className="request-edit-grid">
-                <div className="info-item">
-                    <dt>Номер обращения</dt>
-                    <dd>{request.number}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Исполнитель</dt>
-                    <dd>{assignee?.fullName ?? 'Не назначен'}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Подразделение исполнителя</dt>
-                    <dd>{assignee?.department ?? 'Не указано'}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Дата создания</dt>
-                    <dd>{formatDate(request.createdAt)}</dd>
-                </div>
-
-                <div className="info-item">
-                    <dt>Последнее изменение</dt>
-                    <dd>{formatDate(request.updatedAt)}</dd>
-                </div>
+                {infoItems.map((item) => (
+                    <div className="info-item" key={item.label}>
+                        <dt>{item.label}</dt>
+                        <dd>{item.value}</dd>
+                    </div>
+                ))}
             </dl>
         </section>
     )
